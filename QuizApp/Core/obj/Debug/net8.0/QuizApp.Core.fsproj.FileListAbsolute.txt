@@ -1,0 +1,11 @@
+C:\Users\moustafa.DESKTOP-46BREJP\Desktop\quiz app\QuizApp\Core\bin\Debug\net8.0\QuizApp.Core.deps.json
+C:\Users\moustafa.DESKTOP-46BREJP\Desktop\quiz app\QuizApp\Core\bin\Debug\net8.0\QuizApp.Core.dll
+C:\Users\moustafa.DESKTOP-46BREJP\Desktop\quiz app\QuizApp\Core\bin\Debug\net8.0\QuizApp.Core.pdb
+C:\Users\moustafa.DESKTOP-46BREJP\Desktop\quiz app\QuizApp\Core\obj\Debug\net8.0\QuizApp.Core.fsproj.AssemblyReference.cache
+C:\Users\moustafa.DESKTOP-46BREJP\Desktop\quiz app\QuizApp\Core\obj\Debug\net8.0\QuizApp.Core.AssemblyInfoInputs.cache
+C:\Users\moustafa.DESKTOP-46BREJP\Desktop\quiz app\QuizApp\Core\obj\Debug\net8.0\QuizApp.Core.AssemblyInfo.fs
+C:\Users\moustafa.DESKTOP-46BREJP\Desktop\quiz app\QuizApp\Core\obj\Debug\net8.0\QuizApp.Core.fsproj.CoreCompileInputs.cache
+C:\Users\moustafa.DESKTOP-46BREJP\Desktop\quiz app\QuizApp\Core\obj\Debug\net8.0\QuizApp.Core.dll
+C:\Users\moustafa.DESKTOP-46BREJP\Desktop\quiz app\QuizApp\Core\obj\Debug\net8.0\refint\QuizApp.Core.dll
+C:\Users\moustafa.DESKTOP-46BREJP\Desktop\quiz app\QuizApp\Core\obj\Debug\net8.0\QuizApp.Core.pdb
+C:\Users\moustafa.DESKTOP-46BREJP\Desktop\quiz app\QuizApp\Core\obj\Debug\net8.0\ref\QuizApp.Core.dll

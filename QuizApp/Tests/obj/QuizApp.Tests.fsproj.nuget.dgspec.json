@@ -1,0 +1,151 @@
+{
+  "format": 1,
+  "restore": {
+    "C:\\Users\\moustafa.DESKTOP-46BREJP\\Desktop\\quiz app\\QuizApp\\Tests\\QuizApp.Tests.fsproj": {}
+  },
+  "projects": {
+    "C:\\Users\\moustafa.DESKTOP-46BREJP\\Desktop\\quiz app\\QuizApp\\Core\\QuizApp.Core.fsproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "C:\\Users\\moustafa.DESKTOP-46BREJP\\Desktop\\quiz app\\QuizApp\\Core\\QuizApp.Core.fsproj",
+        "projectName": "QuizApp.Core",
+        "projectPath": "C:\\Users\\moustafa.DESKTOP-46BREJP\\Desktop\\quiz app\\QuizApp\\Core\\QuizApp.Core.fsproj",
+        "packagesPath": "C:\\Users\\moustafa.DESKTOP-46BREJP\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\moustafa.DESKTOP-46BREJP\\Desktop\\quiz app\\QuizApp\\Core\\obj\\",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "C:\\Users\\moustafa.DESKTOP-46BREJP\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net8.0"
+        ],
+        "sources": {
+          "C:\\Program Files\\dotnet\\sdk\\8.0.428\\FSharp\\library-packs": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net8.0": {
+            "targetAlias": "net8.0",
+            "projectReferences": {}
+          }
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        }
+      },
+      "frameworks": {
+        "net8.0": {
+          "targetAlias": "net8.0",
+          "dependencies": {
+            "FSharp.Core": {
+              "include": "Runtime, Compile, Build, Native, Analyzers, BuildTransitive",
+              "target": "Package",
+              "version": "[8.0.403, )",
+              "generatePathProperty": true
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.428/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "C:\\Users\\moustafa.DESKTOP-46BREJP\\Desktop\\quiz app\\QuizApp\\Tests\\QuizApp.Tests.fsproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "C:\\Users\\moustafa.DESKTOP-46BREJP\\Desktop\\quiz app\\QuizApp\\Tests\\QuizApp.Tests.fsproj",
+        "projectName": "QuizApp.Tests",
+        "projectPath": "C:\\Users\\moustafa.DESKTOP-46BREJP\\Desktop\\quiz app\\QuizApp\\Tests\\QuizApp.Tests.fsproj",
+        "packagesPath": "C:\\Users\\moustafa.DESKTOP-46BREJP\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\moustafa.DESKTOP-46BREJP\\Desktop\\quiz app\\QuizApp\\Tests\\obj\\",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "C:\\Users\\moustafa.DESKTOP-46BREJP\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net8.0"
+        ],
+        "sources": {
+          "C:\\Program Files\\dotnet\\sdk\\8.0.428\\FSharp\\library-packs": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net8.0": {
+            "targetAlias": "net8.0",
+            "projectReferences": {
+              "C:\\Users\\moustafa.DESKTOP-46BREJP\\Desktop\\quiz app\\QuizApp\\Core\\QuizApp.Core.fsproj": {
+                "projectPath": "C:\\Users\\moustafa.DESKTOP-46BREJP\\Desktop\\quiz app\\QuizApp\\Core\\QuizApp.Core.fsproj"
+              }
+            }
+          }
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        }
+      },
+      "frameworks": {
+        "net8.0": {
+          "targetAlias": "net8.0",
+          "dependencies": {
+            "FSharp.Core": {
+              "include": "Runtime, Compile, Build, Native, Analyzers, BuildTransitive",
+              "target": "Package",
+              "version": "[8.0.403, )",
+              "generatePathProperty": true
+            },
+            "Microsoft.NET.Test.Sdk": {
+              "target": "Package",
+              "version": "[17.11.1, )",
+              "generatePathProperty": true
+            },
+            "xunit": {
+              "target": "Package",
+              "version": "[2.9.2, )",
+              "generatePathProperty": true
+            },
+            "xunit.runner.visualstudio": {
+              "target": "Package",
+              "version": "[2.8.2, )",
+              "generatePathProperty": true
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.428/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    }
+  }
+}
