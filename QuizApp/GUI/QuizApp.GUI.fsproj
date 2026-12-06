@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>QuizApp.GUI</AssemblyName>
+    <RootNamespace>QuizApp.GUI</RootNamespace>
+    <!-- lets the project also be built (not run) on Linux/macOS -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+
+  <!-- ORDER MATTERS in F#: a file can only use files listed above it. -->
+  <ItemGroup>
+    <Compile Include="Theme.fs" />
+    <Compile Include="Wiring.fs" />
+    <Compile Include="AddQuestionForm.fs" />
+    <Compile Include="MainForm.fs" />
+    <Compile Include="Program.fs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Core\QuizApp.Core.fsproj" />
+  </ItemGroup>
+
+</Project>
