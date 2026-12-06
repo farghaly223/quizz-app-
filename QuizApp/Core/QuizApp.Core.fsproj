@@ -12,6 +12,7 @@
     <Compile Include="QuestionValidation.fs" />
     <Compile Include="QuestionBank.fs" />
     <Compile Include="SampleQuestions.fs" />
+    <Compile Include="Evaluation\MultipleChoiceEvaluator.fs" />
   </ItemGroup>
 
 </Project>
