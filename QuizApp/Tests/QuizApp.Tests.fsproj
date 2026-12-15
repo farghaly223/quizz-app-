@@ -8,6 +8,7 @@
   <ItemGroup>
     <Compile Include="ValidationTests.fs" />
     <Compile Include="QuestionBankTests.fs" />
+    <Compile Include="MultipleChoiceEvaluatorTests.fs" />
   </ItemGroup>
 
   <ItemGroup>
