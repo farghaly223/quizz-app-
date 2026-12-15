@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<linker>
+  <assembly fullname="QuizApp.Tests">
+    <resource name="FSharpSignatureData.QuizApp.Tests" action="remove"></resource>
+    <resource name="FSharpSignatureCompressedData.QuizApp.Tests" action="remove"></resource>
+    <resource name="FSharpSignatureDataB.QuizApp.Tests" action="remove"></resource>
+    <resource name="FSharpSignatureCompressedDataB.QuizApp.Tests" action="remove"></resource>
+    <resource name="FSharpOptimizationData.QuizApp.Tests" action="remove"></resource>
+    <resource name="FSharpOptimizationCompressedData.QuizApp.Tests" action="remove"></resource>
+    <resource name="FSharpOptimizationDataB.QuizApp.Tests" action="remove"></resource>
+    <resource name="FSharpOptimizationCompressedDataB.QuizApp.Tests" action="remove"></resource>
+    <resource name="FSharpOptimizationInfo.QuizApp.Tests" action="remove"></resource>
+    <resource name="FSharpSignatureInfo.QuizApp.Tests" action="remove"></resource>
+  </assembly>
+</linker>
