@@ -10,6 +10,7 @@ module QuizApp.GUI.Wiring
 // =====================================================================
 
 open QuizApp.Core
+open QuizApp.Session
 
 /// Result of answering one question (what the results screen shows).
 type AnswerResult =
@@ -59,4 +60,7 @@ let percentage (score: int) (maximum: int) : float =
     if maximum <= 0 then 0.0 else float score * 100.0 / float maximum
 
 /// STAND-IN for Member 6: the questions of a new quiz session (all, ordered by ID).
-let startSession (bank: QuestionStore) : Question list = QuestionBank.getAllQuestions bank
+let startSession (bank: QuestionStore) : Question list =
+    match QuizSession.start bank with
+    | Ok session -> session.Questions
+    | Error _ -> []
