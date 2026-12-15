@@ -15,6 +15,7 @@ open System.Drawing
 open System.Windows.Forms
 open QuizApp.Core
 open QuizApp.GUI
+open QuizApp.Session
 
 let private segoe (size: float32) (style: FontStyle) = new Font("Segoe UI", size, style)
 
@@ -45,10 +46,14 @@ let private newScreen () =
 let create (initialBank: QuestionStore) : Form =
     // ---------------- state (kept in ref cells so closures can change it) ----------------
     let bank = ref initialBank
-    let questions : Question list ref = ref []
-    let index = ref 0
-    let answers : Map<QuestionId, string> ref = ref Map.empty   // saved answers by question ID
+    let session : QuizSession option ref = ref None
     let results : Wiring.AnswerResult list ref = ref []         // filled when the quiz is submitted
+    let scoreSummary : QuizApp.Scoring.ResultSummary option ref = ref None
+
+    let activeSession () =
+        match session.Value with
+        | Some value -> value
+        | None -> invalidOp "There is no active quiz session."
 
     let form = new Form(Text = "Quiz Application", Size = Size(900, 700), MinimumSize = Size(760, 600),
                         StartPosition = FormStartPosition.CenterScreen,
@@ -106,15 +111,17 @@ let create (initialBank: QuestionStore) : Form =
         [| progressLabel :> Control; progressBar :> Control; scoreLabel :> Control; metaLabel :> Control; questionLabel :> Control
            choicesPanel :> Control; answerBox :> Control; errorLabel :> Control; navButtons :> Control |])
 
-    let currentQuestion () : Question = List.item index.Value questions.Value
+    let currentQuestion () : Question =
+        activeSession () |> QuizSession.currentQuestion |> Option.get
 
     let showQuestion () =
         let q = currentQuestion ()
-        let total = List.length questions.Value
-        progressLabel.Text <- sprintf "Question %d of %d" (index.Value + 1) total
+        let state = activeSession ()
+        let total = QuizSession.questionCount state
+        progressLabel.Text <- sprintf "Question %d of %d" (state.CurrentIndex + 1) total
         progressBar.Maximum <- max 1 total
-        progressBar.Value <- index.Value + 1
-        scoreLabel.Text <- sprintf "Answered: %d of %d" (Map.count answers.Value) total
+        progressBar.Value <- state.CurrentIndex + 1
+        scoreLabel.Text <- sprintf "Answered: %d of %d" (QuizSession.answeredCount state) total
         metaLabel.Text <-
             sprintf "%s  |  %s  |  %d mark(s)"
                 (QuestionAccess.getCategory q)
@@ -124,7 +131,7 @@ let create (initialBank: QuestionStore) : Form =
                 (QuestionAccess.getMarks q)
         questionLabel.Text <- QuestionAccess.getText q
         errorLabel.Text <- ""
-        let saved = Map.tryFind (QuestionAccess.getId q) answers.Value
+        let saved = Map.tryFind (QuestionAccess.getId q) state.Answers
         // rebuild the answer controls for this question (restoring a saved answer)
         choicesPanel.Controls.Clear()
         answerBox.Text <- ""
@@ -141,8 +148,8 @@ let create (initialBank: QuestionStore) : Form =
             answerBox.Text <- defaultArg saved ""
             answerBox.Visible <- true
             answerBox.Focus() |> ignore
-        prevButton.Enabled <- index.Value > 0
-        nextButton.Enabled <- index.Value < total - 1
+        prevButton.Enabled <- state.CurrentIndex > 0
+        nextButton.Enabled <- state.CurrentIndex < total - 1
 
     /// The answer the user gave, or None if nothing was chosen / typed.
     let readAnswer (q: Question) : string option =
@@ -155,13 +162,14 @@ let create (initialBank: QuestionStore) : Form =
         | WrittenType ->
             if String.IsNullOrWhiteSpace answerBox.Text then None else Some (answerBox.Text.Trim())
 
-    /// Stores what the user chose/typed for the current question (blank = no answer).
+    /// Stores what the user chose/typed in the active session (blank = no answer).
     let saveCurrent () =
         let q = currentQuestion ()
         let qid = QuestionAccess.getId q
-        match readAnswer q with
-        | Some a -> answers.Value <- Map.add qid a answers.Value
-        | None -> answers.Value <- Map.remove qid answers.Value
+        let value = readAnswer q |> Option.defaultValue ""
+        match QuizSession.answer qid value (activeSession ()) with
+        | Ok updated -> session.Value <- Some updated
+        | Error _ -> errorLabel.Text <- "Could not save this answer. Please try again."
 
     // ===================== 3. RESULTS SCREEN =====================
     let resultTitle = wrappedLabel "Quiz finished" 24.0f FontStyle.Bold 760
@@ -230,19 +238,17 @@ let create (initialBank: QuestionStore) : Form =
 
     let showResults () =
         let ordered = results.Value
-        let score = Wiring.totalScore ordered
-        let maximum = Wiring.maxScore questions.Value
-        let pct = Wiring.percentage score maximum
-        let correctCount = ordered |> List.filter (fun r -> r.IsCorrect) |> List.length
-        let unanswered = ordered |> List.filter (fun r -> not (Wiring.isAnswered r)) |> List.length
-        let wrongCount = List.length ordered - correctCount - unanswered
-        resultScore.Text <- sprintf "Score: %d / %d  (%.1f%%)" score maximum pct
-        resultScore.ForeColor <- if pct >= 50.0 then Theme.success else Theme.danger
+        let summary =
+            match scoreSummary.Value with
+            | Some value -> value
+            | None -> Wiring.summarize ordered
+        resultScore.Text <- sprintf "Score: %d / %d  (%.1f%%)" summary.StudentScore summary.MaxScore summary.Percentage
+        resultScore.ForeColor <- if summary.Passed then Theme.success else Theme.danger
         resultMessage.Text <-
             sprintf "Correct: %d   |   Wrong: %d   |   Unanswered: %d   (out of %d questions). %s"
-                correctCount wrongCount unanswered (List.length ordered)
-                (if pct >= 85.0 then "Excellent work!"
-                 elif pct >= 50.0 then "Good job - you passed."
+                summary.CorrectCount summary.WrongCount summary.UnansweredCount summary.TotalQuestions
+                (if summary.Percentage >= 85.0 then "Excellent work!"
+                 elif summary.Passed then "Good job - you passed."
                  else "Keep practising - you can do better next time.")
         grid.Rows.Clear()
         ordered
@@ -271,35 +277,46 @@ let create (initialBank: QuestionStore) : Form =
 
     // ---------------- behaviour ----------------
     let startQuiz () =
-        questions.Value <- Wiring.startSession bank.Value
-        index.Value <- 0
-        answers.Value <- Map.empty
-        results.Value <- []
-        showQuestion ()
-        showScreen quizScreen
+        match Wiring.startSession bank.Value with
+        | Error NoQuestions -> MessageBox.Show(form, "There are no questions in the question bank.", "Cannot start quiz", MessageBoxButtons.OK, MessageBoxIcon.Information) |> ignore
+        | Error _ -> MessageBox.Show(form, "Could not start the quiz.", "Cannot start quiz", MessageBoxButtons.OK, MessageBoxIcon.Error) |> ignore
+        | Ok started ->
+            session.Value <- Some started
+            results.Value <- []
+            scoreSummary.Value <- None
+            showQuestion ()
+            showScreen quizScreen
 
     nextButton.Click.Add(fun _ ->
         saveCurrent ()
-        if index.Value + 1 < List.length questions.Value then
-            index.Value <- index.Value + 1
-            showQuestion ())
+        match QuizSession.next (activeSession ()) with
+        | Ok updated -> session.Value <- Some updated; showQuestion ()
+        | Error NoNextQuestion -> ()
+        | Error _ -> errorLabel.Text <- "Could not move to the next question.")
 
     prevButton.Click.Add(fun _ ->
         saveCurrent ()
-        if index.Value > 0 then
-            index.Value <- index.Value - 1
-            showQuestion ())
+        match QuizSession.previous (activeSession ()) with
+        | Ok updated -> session.Value <- Some updated; showQuestion ()
+        | Error NoPreviousQuestion -> ()
+        | Error _ -> errorLabel.Text <- "Could not move to the previous question.")
 
     submitButton.Click.Add(fun _ ->
         saveCurrent ()
-        let missing = List.length questions.Value - Map.count answers.Value
+        let state = activeSession ()
+        let missing = QuizSession.unansweredQuestions state |> List.length
         let proceed =
             missing = 0
             || MessageBox.Show(form, sprintf "%d question(s) are unanswered and will score 0. Submit anyway?" missing,
                                "Submit quiz", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) = DialogResult.Yes
         if proceed then
-            results.Value <- Wiring.evaluateAll questions.Value answers.Value
-            showResults ())
+            match QuizSession.submit state with
+            | Error _ -> errorLabel.Text <- "Could not submit the quiz."
+            | Ok submitted ->
+                session.Value <- Some submitted
+                results.Value <- Wiring.evaluateAll submitted.Questions submitted.Answers
+                scoreSummary.Value <- Some (Wiring.summarize results.Value)
+                showResults ())
 
     startButton.Click.Add(fun _ -> startQuiz ())
     addButton.Click.Add(fun _ ->
@@ -309,6 +326,9 @@ let create (initialBank: QuestionStore) : Form =
             refreshStartInfo ()
         | None -> ())
     restartButton.Click.Add(fun _ ->
+        session.Value <- None
+        results.Value <- []
+        scoreSummary.Value <- None
         refreshStartInfo ()
         showScreen startScreen)
     exitButton1.Click.Add(fun _ -> form.Close())

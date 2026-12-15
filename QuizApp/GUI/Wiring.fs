@@ -1,5 +1,7 @@
 module QuizApp.GUI.Wiring
 
+open System
+
 // =====================================================================
 // Wiring.fs - the ONLY place where the GUI touches quiz logic.
 // The GUI (Member 5) never decides by itself whether an answer is right:
@@ -11,6 +13,8 @@ module QuizApp.GUI.Wiring
 
 open QuizApp.Core
 open QuizApp.Session
+open QuizApp.Evaluation
+open QuizApp.Scoring
 
 /// Result of answering one question (what the results screen shows).
 type AnswerResult =
@@ -19,22 +23,31 @@ type AnswerResult =
       IsCorrect: bool
       Points: int }
 
-/// STAND-IN for Members 2 + 3: is `answer` correct for `q`?
-/// Multiple choice = exact match with the correct choice.
-/// Written        = same text ignoring case and surrounding spaces.
+/// Evaluates one question. MCQ uses Member 2's evaluator. Written keeps the
+/// existing simple comparison until Member 3's evaluator is available.
 let isCorrect (q: Question) (answer: string) : bool =
-    let expected = QuestionAccess.getCorrectAnswer q
     match QuestionAccess.getQuestionType q with
-    | MultipleChoiceType -> answer = expected
-    | WrittenType -> answer.Trim().ToLowerInvariant() = expected.Trim().ToLowerInvariant()
+    | MultipleChoiceType ->
+        match MultipleChoiceEvaluator.evaluate q (Some answer) with
+        | Ok result -> result.IsCorrect
+        | Error _ -> false
+    | WrittenType ->
+        let expected = QuestionAccess.getCorrectAnswer q
+        answer.Trim().Equals(expected.Trim(), StringComparison.OrdinalIgnoreCase)
 
 /// Evaluates one answer (correct => full marks, wrong => 0).
 let evaluate (q: Question) (answer: string) : AnswerResult =
-    let ok = isCorrect q answer
-    { Question = q
-      GivenAnswer = answer
-      IsCorrect = ok
-      Points = if ok then QuestionAccess.getMarks q else 0 }
+    match QuestionAccess.getQuestionType q with
+    | MultipleChoiceType ->
+        match MultipleChoiceEvaluator.evaluate q (Some answer) with
+        | Ok result ->
+            { Question = q; GivenAnswer = defaultArg result.StudentAnswer ""
+              IsCorrect = result.IsCorrect; Points = result.Score }
+        | Error _ -> { Question = q; GivenAnswer = answer; IsCorrect = false; Points = 0 }
+    | WrittenType ->
+        let ok = isCorrect q answer
+        { Question = q; GivenAnswer = answer; IsCorrect = ok
+          Points = if ok then QuestionAccess.getMarks q else 0 }
 
 /// Evaluates the whole quiz at submit time. A question with no saved answer is
 /// "unanswered": it scores 0 and its GivenAnswer is "".
@@ -44,6 +57,17 @@ let evaluateAll (questions: Question list) (answers: Map<QuestionId, string>) : 
         match Map.tryFind (QuestionAccess.getId q) answers with
         | Some a -> evaluate q a
         | None -> { Question = q; GivenAnswer = ""; IsCorrect = false; Points = 0 })
+
+/// Converts GUI-friendly results into Member 4's scoring contract and builds
+/// the single source of truth for the final score and statistics.
+let summarize (results: AnswerResult list) : ResultSummary =
+    results
+    |> List.map (fun result ->
+        { Question = result.Question
+          StudentAnswer = if String.IsNullOrWhiteSpace result.GivenAnswer then None else Some result.GivenAnswer
+          EarnedMarks = result.Points
+          IsCorrect = result.IsCorrect })
+    |> ScoreCalculator.generateSummary
 
 /// True if the user gave an answer to this question.
 let isAnswered (r: AnswerResult) : bool = r.GivenAnswer <> ""
@@ -60,7 +84,5 @@ let percentage (score: int) (maximum: int) : float =
     if maximum <= 0 then 0.0 else float score * 100.0 / float maximum
 
 /// STAND-IN for Member 6: the questions of a new quiz session (all, ordered by ID).
-let startSession (bank: QuestionStore) : Question list =
-    match QuizSession.start bank with
-    | Ok session -> session.Questions
-    | Error _ -> []
+let startSession (bank: QuestionStore) : Result<QuizSession, SessionError> =
+    QuizSession.start bank
