@@ -13,6 +13,7 @@
     <Compile Include="QuestionBank.fs" />
     <Compile Include="SampleQuestions.fs" />
     <Compile Include="Evaluation\MultipleChoiceEvaluator.fs" />
+    <Compile Include="Evaluation\WrittenEvaluator.fs" />
     <Compile Include="..\\Session\\QuizSession.fs" />
     <Compile Include="..\\Scoring\\ScoreCalculator.fs" />
   </ItemGroup>

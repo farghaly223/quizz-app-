@@ -9,8 +9,12 @@
     <Compile Include="ValidationTests.fs" />
     <Compile Include="QuestionBankTests.fs" />
     <Compile Include="MultipleChoiceEvaluatorTests.fs" />
+    <Compile Include="WrittenEvaluatorTests.fs" />
     <Compile Include="QuizSessionTests.fs" />
     <Compile Include="ScoreTests.fs" />
+    <!-- the GUI's Wiring.fs has no Windows Forms code, so it can be compiled and tested here -->
+    <Compile Include="..\GUI\Wiring.fs" />
+    <Compile Include="IntegrationTests.fs" />
   </ItemGroup>
 
   <ItemGroup>

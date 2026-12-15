@@ -1,0 +1,7 @@
+<Project>
+  <!-- Applies to Core, GUI and Tests. The projects target .NET 8; this line lets them
+       also run on a PC that only has a newer .NET (9, 10, ...) installed. -->
+  <PropertyGroup>
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+</Project>
